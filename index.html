@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSLI Client Success Scorecard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161921;
+  --surface2: #1e2330;
+  --surface3: #252c3a;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f2f7;
+  --text2: #8891a8;
+  --text3: #545e73;
+  --accent: #e8512a;
+  --accent2: #ff7a4d;
+  --green: #2ecc8a;
+  --amber: #f5a623;
+  --red: #e84040;
+  --blue: #4a90d9;
+  --green-bg: rgba(46,204,138,0.1);
+  --amber-bg: rgba(245,166,35,0.1);
+  --red-bg: rgba(232,64,64,0.1);
+  --blue-bg: rgba(74,144,217,0.1);
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --r: 8px;
+  --r2: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+/* ── Topbar ── */
+.topbar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 24px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 34px; height: 34px; background: var(--accent);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-weight: 600; font-size: 14px;
+  color: #fff; letter-spacing: -0.5px; flex-shrink: 0;
+}
+.logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.logo-text span { color: var(--text2); font-weight: 400; font-size: 13px; margin-left: 4px; }
+.topbar-spacer { flex: 1; }
+.rep-input-wrap { display: flex; align-items: center; gap: 8px; }
+.rep-label { font-size: 12px; color: var(--text2); white-space: nowrap; }
+.rep-input {
+  background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 7px 12px; color: var(--text);
+  font-family: var(--font); font-size: 13px; width: 160px; outline: none;
+}
+.rep-input:focus { border-color: var(--accent); }
+.btn {
+  font-family: var(--font); font-size: 13px; cursor: pointer;
+  border-radius: var(--r); border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text);
+  padding: 7px 14px; transition: all .15s; white-space: nowrap;
+}
+.btn:hover { background: var(--surface3); border-color: var(--border2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn.ghost { background: transparent; border-color: var(--border); color: var(--text2); font-size: 12px; }
+.btn.ghost:hover { background: var(--surface2); color: var(--text); }
+.btn.sheets { background: var(--green-bg); border-color: var(--green); color: var(--green); font-size: 12px; }
+.btn.sheets:hover { background: rgba(46,204,138,0.2); }
+.btn.sheets.connected { background: var(--green-bg); }
+.sheets-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 5px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* ── Main ── */
+.main { padding: 24px; max-width: 1700px; margin: 0 auto; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 2px; margin-bottom: 20px; background: var(--surface); border-radius: var(--r2); padding: 4px; width: fit-content; }
+.tab { padding: 8px 20px; font-size: 13px; cursor: pointer; border-radius: var(--r); color: var(--text2); transition: all .15s; font-weight: 500; }
+.tab.active { background: var(--surface3); color: var(--text); }
+
+/* ── Stat grid ── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 14px 16px; }
+.stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
+.stat-val { font-size: 26px; font-weight: 600; font-family: var(--mono); }
+.stat-val.green { color: var(--green); }
+.stat-val.amber { color: var(--amber); }
+.stat-val.red { color: var(--red); }
+.stat-val.accent { color: var(--accent2); }
+
+/* ── Alert banner ── */
+.alert-banner {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(232,64,64,0.08); border: 1px solid rgba(232,64,64,0.3);
+  border-radius: var(--r); padding: 10px 16px; margin-bottom: 16px;
+  font-size: 13px; color: #f08080;
+}
+.alert-banner b { color: var(--red); }
+
+/* ── Dashboard cards ── */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media(max-width:700px){ .dash-grid{ grid-template-columns:1fr; } }
+.dash-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 16px; }
+.dash-card h4 { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.dash-card h4 .dot { width: 8px; height: 8px; border-radius: 50%; }
+.green-dot { background: var(--green); }
+.red-dot { background: var(--red); }
+.amber-dot { background: var(--amber); }
+.client-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.client-row:last-child { border-bottom: none; }
+.client-row-name { font-weight: 500; }
+.client-row-meta { display: flex; gap: 8px; align-items: center; }
+.rep-chip { font-size: 11px; font-family: var(--mono); background: var(--surface3); padding: 2px 8px; border-radius: 4px; color: var(--text2); }
+.empty-state { font-size: 12px; color: var(--text3); padding: 8px 0; }
+.renewal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 16px; margin-bottom: 16px; }
+.renewal-card h4 { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 12px; }
+
+/* ── Filters ── */
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.filter-group { display: flex; align-items: center; gap: 6px; }
+.filter-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
+select {
+  font-family: var(--font); font-size: 13px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 7px 10px; color: var(--text); outline: none; cursor: pointer;
+}
+select:focus { border-color: var(--accent); }
+
+/* ── Table ── */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r2); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  background: var(--surface2); font-weight: 500; font-size: 11px;
+  color: var(--text2); padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+  position: sticky; top: 0; z-index: 2; text-transform: uppercase; letter-spacing: .5px;
+}
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.td-name { font-weight: 500; font-size: 13px; white-space: nowrap; }
+.td-rep { font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+
+/* ── Badges ── */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.b-healthy { background: var(--green-bg); color: var(--green); border: 1px solid rgba(46,204,138,.25); }
+.b-risk { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,166,35,.25); }
+.b-critical { background: var(--red-bg); color: var(--red); border: 1px solid rgba(232,64,64,.25); }
+.b-prog { background: var(--surface3); color: var(--text2); }
+.b-renewal-urgent { background: var(--red-bg); color: var(--red); border: 1px solid rgba(232,64,64,.25); font-family: var(--mono); }
+.b-renewal-ok { background: var(--surface3); color: var(--text2); font-family: var(--mono); }
+.flames { font-size: 14px; white-space: nowrap; }
+.score-num { font-family: var(--mono); font-size: 13px; font-weight: 500; }
+.odds-high { color: var(--green); }
+.odds-med { color: var(--amber); }
+.odds-low { color: var(--red); }
+.td-action { font-size: 11px; color: var(--text2); max-width: 140px; }
+.td-why { font-size: 11px; color: var(--text3); font-style: italic; max-width: 120px; }
+
+/* ── Modal ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 200;
+  align-items: flex-start; justify-content: center;
+  padding: 40px 16px; overflow-y: auto;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 16px; padding: 28px; width: min(640px,100%);
+  animation: slideUp .2s ease;
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:none;opacity:1} }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 20px; padding: 4px 8px; border-radius: 6px; }
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1/-1; }
+.form-group label { font-size: 11px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+.form-group input[type=text],
+.form-group input[type=date],
+.form-group input[type=number],
+.form-group select,
+.form-group textarea {
+  width: 100%; font-family: var(--font); font-size: 13px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 8px 12px; color: var(--text); outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+.form-group textarea { resize: vertical; min-height: 56px; }
+.section-divider { grid-column: 1/-1; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; font-size: 12px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: .6px; }
+.score-preview { grid-column: 1/-1; background: var(--surface2); border-radius: var(--r); padding: 12px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.score-preview-label { font-size: 11px; color: var(--text2); }
+.score-preview-val { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── Sheets panel ── */
+.sheets-panel {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r2); padding: 20px; margin-bottom: 20px;
+  display: none;
+}
+.sheets-panel.open { display: block; }
+.sheets-panel h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.sheets-panel p { font-size: 13px; color: var(--text2); margin-bottom: 14px; line-height: 1.6; }
+.sheets-panel ol { font-size: 13px; color: var(--text2); line-height: 2; padding-left: 18px; margin-bottom: 14px; }
+.sheets-panel ol li b { color: var(--text); }
+.sheets-panel code { font-family: var(--mono); font-size: 12px; background: var(--surface2); padding: 2px 6px; border-radius: 4px; color: var(--accent2); word-break: break-all; }
+.sheets-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sheets-input { flex: 1; min-width: 200px; }
+.sheets-status { font-size: 12px; padding: 8px 12px; border-radius: var(--r); margin-top: 10px; }
+.sheets-status.ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(46,204,138,.25); }
+.sheets-status.err { background: var(--red-bg); color: var(--red); border: 1px solid rgba(232,64,64,.25); }
+
+/* ── My clients hint ── */
+.my-clients-hint { font-size: 11px; color: var(--accent2); font-style: italic; display: none; }
+.my-clients-hint.show { display: block; }
+
+/* ── Score bar ── */
+.score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.score-bar-bg { flex: 1; height: 4px; background: var(--surface3); border-radius: 2px; min-width: 40px; }
+.score-bar-fill { height: 4px; border-radius: 2px; transition: width .3s; }
+
+/* ── Report modal ── */
+.report-modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.75); z-index: 300;
+  align-items: flex-start; justify-content: center;
+  padding: 30px 16px; overflow-y: auto;
+}
+.report-modal-bg.open { display: flex; }
+.report-modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 16px; padding: 28px; width: min(560px,100%);
+  animation: slideUp .2s ease;
+}
+.report-modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.report-modal .sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+.report-section-label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 8px; }
+.period-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px; }
+.period-btn {
+  padding: 10px; text-align: center; border-radius: var(--r);
+  border: 1px solid var(--border2); background: var(--surface2);
+  cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text2);
+  transition: all .15s;
+}
+.period-btn:hover { border-color: var(--amber); color: var(--amber); }
+.period-btn.active { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+.custom-range { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.custom-range.show { display: grid; }
+.report-scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.scope-btn {
+  padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--border2);
+  background: var(--surface2); cursor: pointer; font-size: 12px; font-weight: 500;
+  color: var(--text2); transition: all .15s; text-align: left;
+}
+.scope-btn:hover { border-color: var(--accent); color: var(--accent); }
+.scope-btn.active { border-color: var(--accent); background: rgba(232,81,42,0.1); color: var(--accent); }
+.scope-btn .scope-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+.rep-select-wrap { margin-bottom: 16px; display: none; }
+.rep-select-wrap.show { display: block; }
+
+/* ── Print modal ── */
+.print-modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 300;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.print-modal-bg.open { display: flex; }
+.print-modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 16px; padding: 28px; width: min(480px,100%);
+  animation: slideUp .2s ease;
+}
+.print-modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.print-modal p { font-size: 13px; color: var(--text2); margin-bottom: 18px; line-height: 1.6; }
+.print-option {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 14px 16px; margin-bottom: 10px;
+  cursor: pointer; transition: border-color .15s;
+}
+.print-option:hover { border-color: var(--accent); }
+.print-option-icon { font-size: 28px; flex-shrink: 0; }
+.print-option-text { flex: 1; }
+.print-option-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.print-option-desc { font-size: 12px; color: var(--text2); }
+.print-option-arrow { font-size: 18px; color: var(--text3); }
+.btn.print-btn { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); font-size: 12px; }
+.btn.print-btn:hover { background: rgba(74,144,217,0.2); }
+
+/* ══════════════════════════════════════════
+   PRINT STYLES
+══════════════════════════════════════════ */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  body { background: #fff !important; color: #111 !important; font-family: 'DM Sans', sans-serif; margin: 0; }
+  .topbar, .main, .modal-bg, .print-modal-bg, .report-modal-bg { display: none !important; }
+  #printArea { display: block !important; }
+
+  /* ── Page setup ── */
+  @page { margin: 0.6in 0.6in; size: letter; }
+  @page :first { margin: 0; }
+
+  /* ── Cover page ── */
+  .print-cover {
+    width: 100%; height: 100vh;
+    background: #0d0f14 !important;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    page-break-after: always; break-after: page;
+    position: relative; overflow: hidden;
+  }
+  .print-cover-accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 6px;
+    background: #e8512a !important;
+  }
+  .print-cover-logo {
+    font-size: 48px; font-weight: 700; color: #fff !important;
+    letter-spacing: -2px; margin-bottom: 8px;
+  }
+  .print-cover-logo span { color: #e8512a !important; }
+  .print-cover-sub {
+    font-size: 18px; color: rgba(255,255,255,0.5) !important;
+    text-transform: uppercase; letter-spacing: 4px; margin-bottom: 60px;
+  }
+  .print-cover-rep {
+    font-size: 28px; font-weight: 600; color: #fff !important;
+    margin-bottom: 6px;
+  }
+  .print-cover-rep-label {
+    font-size: 12px; color: rgba(255,255,255,0.4) !important;
+    text-transform: uppercase; letter-spacing: 3px; margin-bottom: 40px;
+  }
+  .print-cover-date {
+    font-size: 13px; color: rgba(255,255,255,0.35) !important;
+    letter-spacing: 1px;
+  }
+  .print-cover-stats {
+    display: flex; gap: 40px; margin: 40px 0;
+  }
+  .print-cover-stat { text-align: center; }
+  .print-cover-stat-val { font-size: 36px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .print-cover-stat-val.green { color: #2ecc8a !important; }
+  .print-cover-stat-val.amber { color: #f5a623 !important; }
+  .print-cover-stat-val.red { color: #e84040 !important; }
+  .print-cover-stat-label { font-size: 11px; color: rgba(255,255,255,0.4) !important; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+  .print-cover-divider { width: 60px; height: 2px; background: #e8512a !important; margin: 24px auto; }
+
+  /* ── Client sheet ── */
+  .print-client-page {
+    page-break-before: always; break-before: page;
+    padding: 0; font-family: 'DM Sans', sans-serif;
+  }
+  .print-client-page:first-of-type { page-break-before: avoid; break-before: avoid; }
+
+  .pc-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding-bottom: 14px; border-bottom: 3px solid #e8512a;
+    margin-bottom: 20px;
+  }
+  .pc-client-name { font-size: 26px; font-weight: 700; color: #0d0f14 !important; letter-spacing: -0.5px; }
+  .pc-rep-line { font-size: 12px; color: #666 !important; margin-top: 3px; }
+  .pc-header-right { text-align: right; }
+  .pc-program-badge {
+    display: inline-block; background: #0d0f14 !important; color: #fff !important;
+    font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .pc-date { font-size: 11px; color: #999 !important; }
+
+  /* Score hero */
+  .pc-score-hero {
+    display: flex; gap: 16px; margin-bottom: 20px; align-items: stretch;
+  }
+  .pc-score-box {
+    flex: 1; border: 1.5px solid #e8e8e8; border-radius: 8px;
+    padding: 14px 16px; text-align: center;
+  }
+  .pc-score-box.accent { border-color: #e8512a; background: #fff8f6 !important; }
+  .pc-score-box-label { font-size: 10px; color: #999 !important; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .pc-score-big { font-size: 36px; font-weight: 700; font-family: 'DM Mono', monospace; color: #e8512a !important; }
+  .pc-flames-big { font-size: 24px; }
+  .pc-status-print { font-size: 13px; font-weight: 700; }
+  .pc-status-print.healthy { color: #1a8a5a !important; }
+  .pc-status-print.risk { color: #c07800 !important; }
+  .pc-status-print.critical { color: #cc2222 !important; }
+  .pc-score-sub { font-size: 10px; color: #aaa !important; margin-top: 3px; }
+
+  /* Info grid */
+  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .pc-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .pc-info-block { border: 1px solid #e8e8e8; border-radius: 6px; padding: 10px 12px; }
+  .pc-info-label { font-size: 9px; color: #aaa !important; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+  .pc-info-val { font-size: 13px; font-weight: 500; color: #111 !important; }
+  .pc-info-val.green { color: #1a8a5a !important; }
+  .pc-info-val.amber { color: #c07800 !important; }
+  .pc-info-val.red { color: #cc2222 !important; }
+  .pc-info-val.mono { font-family: 'DM Mono', monospace; }
+
+  /* Engagement breakdown */
+  .pc-section-title { font-size: 10px; font-weight: 600; color: #999 !important; text-transform: uppercase; letter-spacing: 2px; margin: 16px 0 8px; border-top: 1px solid #eee; padding-top: 12px; }
+  .pc-eng-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f4f4f4; font-size: 12px; }
+  .pc-eng-row:last-child { border-bottom: none; }
+  .pc-eng-label { color: #555 !important; }
+  .pc-eng-val { font-family: 'DM Mono', monospace; font-weight: 600; }
+  .pc-eng-val.pos { color: #1a8a5a !important; }
+  .pc-eng-val.neg { color: #cc2222 !important; }
+
+  /* Notes boxes */
+  .pc-note-box { border: 1px solid #e8e8e8; border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; }
+  .pc-note-box.urgent { border-color: #e8512a; background: #fff8f6 !important; }
+  .pc-note-label { font-size: 9px; color: #aaa !important; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px; }
+  .pc-note-text { font-size: 13px; color: #222 !important; line-height: 1.5; }
+
+  /* Score bar in print */
+  .pc-score-bar-bg { height: 6px; background: #eee !important; border-radius: 3px; margin-top: 6px; }
+  .pc-score-bar-fill { height: 6px; border-radius: 3px; }
+
+  /* Footer */
+  .pc-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 10px; border-top: 1px solid #eee; font-size: 10px; color: #ccc !important; }
+
+  /* Renewal urgency bar */
+  .pc-renewal-bar { height: 4px; border-radius: 2px; margin-top: 4px; }
+  /* ── Report pages ── */
+  .rpt-cover {
+    width:100%; height:100vh; background:#0d0f14 !important;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    page-break-after:always; break-after:page; position:relative;
+  }
+  .rpt-cover-stripe { position:absolute; top:0; left:0; right:0; height:8px; background:#e8512a !important; }
+  .rpt-cover-logo { font-size:52px; font-weight:700; color:#fff !important; letter-spacing:-2px; margin-bottom:6px; }
+  .rpt-cover-logo span { color:#e8512a !important; }
+  .rpt-cover-type { font-size:13px; color:rgba(255,255,255,.4) !important; text-transform:uppercase; letter-spacing:5px; margin-bottom:50px; }
+  .rpt-cover-title { font-size:32px; font-weight:700; color:#fff !important; margin-bottom:6px; text-align:center; }
+  .rpt-cover-sub { font-size:14px; color:rgba(255,255,255,.4) !important; margin-bottom:50px; }
+  .rpt-cover-period { font-size:15px; color:rgba(255,255,255,.55) !important; background:rgba(255,255,255,.08) !important; padding:10px 28px; border-radius:40px; margin-bottom:14px; }
+  .rpt-cover-date { font-size:12px; color:rgba(255,255,255,.3) !important; }
+  .rpt-cover-stats { display:flex; gap:50px; margin:40px 0; }
+  .rpt-cover-stat { text-align:center; }
+  .rpt-cs-val { font-size:40px; font-weight:700; font-family:'DM Mono',monospace; }
+  .rpt-cs-val.g { color:#2ecc8a !important; }
+  .rpt-cs-val.a { color:#f5a623 !important; }
+  .rpt-cs-val.r { color:#e84040 !important; }
+  .rpt-cs-val.w { color:#ff7a4d !important; }
+  .rpt-cs-label { font-size:11px; color:rgba(255,255,255,.35) !important; text-transform:uppercase; letter-spacing:2px; margin-top:4px; }
+  .rpt-divider { width:60px; height:3px; background:#e8512a !important; margin:0 auto 40px; }
+
+  .rpt-page { page-break-before:always; break-before:page; padding:0; }
+  .rpt-page-header { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:3px solid #e8512a; margin-bottom:20px; }
+  .rpt-page-title { font-size:22px; font-weight:700; color:#0d0f14 !important; }
+  .rpt-page-meta { text-align:right; font-size:11px; color:#999 !important; }
+  .rpt-period-pill { display:inline-block; background:#e8512a !important; color:#fff !important; font-size:10px; font-weight:600; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+
+  .rpt-kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .rpt-kpi { border:1.5px solid #eee; border-radius:8px; padding:12px 14px; text-align:center; }
+  .rpt-kpi.accent { border-color:#e8512a; background:#fff8f6 !important; }
+  .rpt-kpi-label { font-size:9px; color:#aaa !important; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:6px; }
+  .rpt-kpi-val { font-size:26px; font-weight:700; font-family:'DM Mono',monospace; color:#0d0f14 !important; }
+  .rpt-kpi-val.g { color:#1a8a5a !important; }
+  .rpt-kpi-val.a { color:#c07800 !important; }
+  .rpt-kpi-val.r { color:#cc2222 !important; }
+  .rpt-kpi-val.o { color:#e8512a !important; }
+
+  .rpt-section-title { font-size:10px; font-weight:700; color:#aaa !important; text-transform:uppercase; letter-spacing:2px; border-top:1px solid #eee; padding-top:14px; margin:16px 0 10px; }
+  .rpt-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:16px; }
+  .rpt-table th { background:#f7f7f7 !important; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:#aaa !important; padding:7px 10px; text-align:left; border-bottom:1.5px solid #e0e0e0; }
+  .rpt-table td { padding:7px 10px; border-bottom:1px solid #f2f2f2; color:#222 !important; vertical-align:middle; }
+  .rpt-table tr:last-child td { border-bottom:none; }
+  .rpt-table tr.warn td { background:#fffbf0 !important; }
+  .rpt-table tr.crit td { background:#fff5f5 !important; }
+  .rpt-badge { display:inline-block; padding:2px 7px; border-radius:3px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .rpt-badge.h { background:#e6f8f1 !important; color:#1a8a5a !important; }
+  .rpt-badge.a { background:#fdf4e0 !important; color:#c07800 !important; }
+  .rpt-badge.c { background:#fff0f0 !important; color:#cc2222 !important; }
+  .rpt-flames { font-size:12px; }
+  .rpt-alert-box { background:#fff5f5 !important; border:1.5px solid #f0a0a0; border-radius:6px; padding:12px 14px; margin-bottom:12px; }
+  .rpt-alert-title { font-size:11px; font-weight:700; color:#cc2222 !important; margin-bottom:4px; }
+  .rpt-alert-text { font-size:11px; color:#444 !important; line-height:1.5; }
+  .rpt-rep-section { page-break-before:always; break-before:page; }
+  .rpt-rep-header { background:#0d0f14 !important; color:#fff !important; padding:16px 20px; border-radius:8px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; }
+  .rpt-rep-name { font-size:20px; font-weight:700; color:#fff !important; }
+  .rpt-rep-stats { display:flex; gap:20px; }
+  .rpt-rep-stat { text-align:center; }
+  .rpt-rep-stat-val { font-size:18px; font-weight:700; font-family:'DM Mono',monospace; }
+  .rpt-rep-stat-val.g { color:#2ecc8a !important; }
+  .rpt-rep-stat-val.a { color:#f5a623 !important; }
+  .rpt-rep-stat-val.r { color:#e84040 !important; }
+  .rpt-rep-stat-label { font-size:9px; color:rgba(255,255,255,.45) !important; text-transform:uppercase; letter-spacing:1px; }
+  .rpt-footer { display:flex; justify-content:space-between; font-size:9px; color:#ccc !important; padding-top:10px; border-top:1px solid #eee; margin-top:16px; }
+  .rpt-hands-on { background:#fff0e8 !important; border:2px solid #e8512a; border-radius:6px; padding:10px 14px; margin-bottom:10px; }
+  .rpt-hands-on-title { font-size:11px; font-weight:700; color:#e8512a !important; margin-bottom:3px; }
+  .rpt-hands-on-text { font-size:11px; color:#555 !important; }
+
+}
+
+#printArea { display: none; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">GS</div>
+    <div class="logo-text">GSLI Client Success <span>Scorecard</span></div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="rep-input-wrap">
+    <span class="rep-label">Your name:</span>
+    <input class="rep-input" id="repNameInput" type="text" placeholder="Enter rep name" oninput="onRepNameChange()" />
+  </div>
+  <button class="btn sheets" id="sheetsBtn" onclick="toggleSheetsPanel()">
+    <span id="sheetsBtnContent">&#x1F4CA; Connect Google Sheets</span>
+  </button>
+  <button class="btn print-btn" onclick="openPrintModal()">&#x1F5A8; Print</button>
+  <button class="btn" style="background:var(--amber-bg);border-color:var(--amber);color:var(--amber);font-size:12px" onclick="openReportModal()">&#x1F4CB; Generate Report</button>
+  <button class="btn primary" onclick="openAddModal()">+ Add Client</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- GOOGLE SHEETS PANEL -->
+  <div class="sheets-panel" id="sheetsPanel">
+    <h3>&#x1F4CA; Connect to Google Sheets</h3>
+    <p>Sync your client data with a Google Sheet so your whole team shares one live dataset. Follow the steps below to get your Apps Script Web App URL.</p>
+    <ol>
+      <li>Open <b>Google Sheets</b> and create a new spreadsheet named <b>GSLI Scorecard</b></li>
+      <li>Go to <b>Extensions → Apps Script</b></li>
+      <li>Paste the Apps Script code shown below, replacing the existing content</li>
+      <li>Click <b>Deploy → New deployment → Web app</b></li>
+      <li>Set <b>"Who has access"</b> to <b>Anyone</b>, then click Deploy</li>
+      <li>Copy the <b>Web app URL</b> and paste it below</li>
+    </ol>
+    <p>&#x1F4CB; <b>Apps Script code</b> to paste — <button class="btn ghost" onclick="copyAppsScript()">Copy code</button></p>
+    <pre id="appsScriptCode" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;font-family:var(--mono);font-size:11px;color:var(--text2);overflow-x:auto;white-space:pre;margin-bottom:14px;max-height:160px;overflow-y:auto;line-height:1.6"></pre>
+    <div class="sheets-row">
+      <input class="rep-input sheets-input" type="text" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn primary" onclick="connectSheets()">Connect</button>
+      <button class="btn ghost" onclick="testSheets()">Test connection</button>
+      <button class="btn ghost" onclick="pushToSheets()">Push to Sheets</button>
+      <button class="btn ghost" onclick="pullFromSheets()">Pull from Sheets</button>
+    </div>
+    <div id="sheetsStatus"></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" id="tab-dashboard-btn" onclick="switchTab('dashboard')">Dashboard</div>
+    <div class="tab" id="tab-clients-btn" onclick="switchTab('clients')">All Clients</div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard">
+    <div class="stat-grid" id="statsGrid"></div>
+    <div id="alertBanner"></div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h4><span class="dot green-dot"></span> Healthy Clients</h4>
+        <div id="dashHealthy"></div>
+      </div>
+      <div class="dash-card">
+        <h4><span class="dot red-dot"></span> Critical &amp; At-Risk</h4>
+        <div id="dashCritical"></div>
+      </div>
+    </div>
+    <div class="renewal-card">
+      <h4>&#x1F550; Renewal Pressure — Next 90 Days</h4>
+      <div id="dashRenewal"></div>
+    </div>
+  </div>
+
+  <!-- CLIENTS TAB -->
+  <div id="tab-clients" style="display:none">
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">Rep:</span>
+        <select id="repFilter" onchange="renderTable()">
+          <option value="all">All Reps</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Status:</span>
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="all">All</option>
+          <option value="Healthy">Healthy</option>
+          <option value="At Risk">At Risk</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Program:</span>
+        <select id="programFilter" onchange="renderTable()">
+          <option value="all">All</option>
+          <option>ELITE</option>
+          <option>AI360</option>
+          <option>Website</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Renewal odds:</span>
+        <select id="oddsFilter" onchange="renderTable()">
+          <option value="all">All</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+      <button class="btn ghost" id="myClientsBtn" onclick="toggleMyClients()">Show My Clients</button>
+      <span class="my-clients-hint" id="myClientsHint"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Rep</th>
+            <th>Program</th>
+            <th>Renewal Date</th>
+            <th>Days Left</th>
+            <th>Annual Value</th>
+            <th>Score</th>
+            <th>Flames</th>
+            <th>Status</th>
+            <th>Last Contact</th>
+            <th>Next Touch</th>
+            <th>Touch Type</th>
+            <th>Renewal Odds</th>
+            <th>Next Action</th>
+            <th>Why?</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="clientTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Client</div>
+      <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Client Name *</label><input id="f_name" type="text" placeholder="Acme Corp" oninput="updateScorePreview()" /></div>
+      <div class="form-group"><label>Rep Owner *</label><input id="f_rep" type="text" placeholder="Your name" /></div>
+      <div class="form-group"><label>Program</label>
+        <select id="f_program"><option>ELITE</option><option>AI360</option><option>Website</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Annual Value ($)</label><input id="f_monthly" type="number" placeholder="0" /></div>
+      <div class="form-group"><label>Renewal Date</label><input id="f_renewal" type="date" /></div>
+      <div class="form-group"><label>Renewal Likelihood</label>
+        <select id="f_renew_odds"><option>High</option><option>Medium</option><option>Low</option></select>
+      </div>
+      <div class="form-group"><label>Last Contact Date</label><input id="f_last_contact" type="date" /></div>
+      <div class="form-group"><label>Next Scheduled Touch</label><input id="f_next_touch" type="date" /></div>
+      <div class="form-group"><label>Touch Type</label>
+        <select id="f_touch_type"><option>Call</option><option>Email</option><option>Meeting</option><option>Event</option><option>Delivery</option></select>
+      </div>
+      <div class="form-group"><label>Last Meaningful Action</label><input id="f_last_action" type="text" placeholder="e.g. Approved content" /></div>
+
+      <div class="section-divider">Engagement Score Inputs</div>
+
+      <div class="form-group"><label>JAM Sessions Attended (+10 each)</label><input id="e_jam" type="number" value="0" min="0" oninput="updateScorePreview()" /></div>
+      <div class="form-group"><label>Email Responses (+5 each)</label><input id="e_email" type="number" value="0" min="0" oninput="updateScorePreview()" /></div>
+      <div class="form-group"><label>Actions Taken (+15 each)</label><input id="e_action" type="number" value="0" min="0" oninput="updateScorePreview()" /></div>
+      <div class="form-group"><label>No-Responses 30d (−10 each)</label><input id="e_noResp" type="number" value="0" min="0" oninput="updateScorePreview()" /></div>
+      <div class="form-group"><label>Missed Calls (−15 each)</label><input id="e_missed" type="number" value="0" min="0" oninput="updateScorePreview()" /></div>
+
+      <div class="score-preview">
+        <div>
+          <div class="score-preview-label">Live score preview</div>
+          <div class="score-preview-val" id="previewScore">0</div>
+        </div>
+        <div>
+          <div class="score-preview-label">Flames</div>
+          <div style="font-size:20px" id="previewFlames">❄️</div>
+        </div>
+        <div>
+          <div class="score-preview-label">Status</div>
+          <div id="previewStatus"></div>
+        </div>
+      </div>
+
+      <div class="section-divider">Notes & Actions</div>
+
+      <div class="form-group full"><label>Next Action + Date *</label><input id="f_next_action" type="text" placeholder="e.g. Schedule strategy call by Friday" /></div>
+      <div class="form-group full"><label>Why this status? (one sentence) *</label><textarea id="f_why" placeholder="e.g. Has not responded in 3 weeks despite 2 follow-ups"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="report-modal-bg" id="reportModalBg" onclick="closeReportModalBg(event)">
+  <div class="report-modal">
+    <div class="modal-header">
+      <div class="modal-title">&#x1F4CB; Generate Manager Report</div>
+      <button class="modal-close" onclick="closeReportModal()">&#x2715;</button>
+    </div>
+    <div class="sub">Build a printable PDF report to share with your manager. Choose your time period, scope, and who to include.</div>
+
+    <div class="report-section-label">Report Period</div>
+    <div class="period-grid">
+      <div class="period-btn active" id="pb-week" onclick="setPeriod('week',this)">This Week</div>
+      <div class="period-btn" id="pb-month" onclick="setPeriod('month',this)">This Month</div>
+      <div class="period-btn" id="pb-quarter" onclick="setPeriod('quarter',this)">This Quarter</div>
+      <div class="period-btn" id="pb-30" onclick="setPeriod('30',this)">Last 30 Days</div>
+      <div class="period-btn" id="pb-90" onclick="setPeriod('90',this)">Last 90 Days</div>
+      <div class="period-btn" id="pb-custom" onclick="setPeriod('custom',this)">Custom Range</div>
+    </div>
+    <div class="custom-range" id="customRangeWrap">
+      <div class="form-group"><label>From</label><input type="date" id="rpt_from" /></div>
+      <div class="form-group"><label>To</label><input type="date" id="rpt_to" /></div>
+    </div>
+
+    <div class="report-section-label">Report Scope</div>
+    <div class="report-scope-grid">
+      <div class="scope-btn active" id="sc-my" onclick="setScope('my',this)">
+        <span class="scope-icon">👤</span>My Clients Only
+      </div>
+      <div class="scope-btn" id="sc-rep" onclick="setScope('rep',this)">
+        <span class="scope-icon">🔍</span>One Specific Rep
+      </div>
+      <div class="scope-btn" id="sc-all" onclick="setScope('all',this)">
+        <span class="scope-icon">📊</span>All Reps — Master Summary
+      </div>
+      <div class="scope-btn" id="sc-allrep" onclick="setScope('allrep',this)">
+        <span class="scope-icon">📚</span>All Reps — One Section Per Rep
+      </div>
+    </div>
+    <div class="rep-select-wrap" id="repSelectWrap">
+      <div class="report-section-label">Select Rep</div>
+      <select id="rptRepSelect" style="width:100%"><option value="">— choose rep —</option></select>
+    </div>
+
+    <div class="report-section-label" style="margin-top:4px">Report Title <span style="font-weight:400;font-size:11px;color:var(--text3)">(optional)</span></div>
+    <input type="text" id="rptTitle" placeholder="e.g. Q2 Client Health Check" style="width:100%;font-family:var(--font);font-size:13px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;color:var(--text);outline:none;margin-bottom:18px" />
+
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeReportModal()">Cancel</button>
+      <button class="btn" style="background:var(--amber-bg);border-color:var(--amber);color:var(--amber)" onclick="generateReport()">&#x1F4CB; Generate &amp; Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT MODAL -->
+<div class="print-modal-bg" id="printModalBg" onclick="closePrintModalBg(event)">
+  <div class="print-modal">
+    <div class="modal-header">
+      <div class="modal-title">&#x1F5A8; Print Options</div>
+      <button class="modal-close" onclick="closePrintModal()">&#x2715;</button>
+    </div>
+    <p>Choose what to print. Your browser's print dialog will open — select your printer or save as PDF.</p>
+    <div class="print-option" onclick="printBook()">
+      <div class="print-option-icon">📚</div>
+      <div class="print-option-text">
+        <div class="print-option-title">Full Client Book</div>
+        <div class="print-option-desc">Cover page + individual sheet for every client (filtered by current view)</div>
+      </div>
+      <div class="print-option-arrow">›</div>
+    </div>
+    <div class="print-option" onclick="printMyBook()">
+      <div class="print-option-icon">👤</div>
+      <div class="print-option-text">
+        <div class="print-option-title">My Clients Book</div>
+        <div class="print-option-desc">Cover page + sheets for your clients only (uses rep name above)</div>
+      </div>
+      <div class="print-option-arrow">›</div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:14px 0 12px;"></div>
+    <p style="margin-bottom:10px">Or print a single client sheet from the printer icon (🖨) in the client table.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closePrintModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA (hidden on screen, shown only during print) -->
+<div id="printArea"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+let clients = JSON.parse(localStorage.getItem('gsli_v3') || '[]');
+let editId = null;
+let myClientsActive = false;
+let sheetsConnected = false;
+let sheetsWebAppUrl = localStorage.getItem('gsli_sheetsUrl') || '';
+
+function persist() { localStorage.setItem('gsli_v3', JSON.stringify(clients)); }
+
+// ═══════════════════════════════════════════
+//  SCORING
+// ═══════════════════════════════════════════
+function calcScore(c) {
+  return (c.e_jam||0)*10 + (c.e_email||0)*5 + (c.e_action||0)*15
+       - (c.e_noResp||0)*10 - (c.e_missed||0)*15;
+}
+function flames(s) {
+  if (s >= 80) return '🔥🔥🔥🔥🔥';
+  if (s >= 60) return '🔥🔥🔥';
+  if (s >= 40) return '🔥🔥';
+  if (s >= 20) return '🔥';
+  return '❄️';
+}
+function clientStatus(c) {
+  const s = calcScore(c);
+  if (s >= 60) return 'Healthy';
+  if (s >= 20) return 'At Risk';
+  return 'Critical';
+}
+function daysToRenewal(dateStr) {
+  if (!dateStr) return null;
+  return Math.round((new Date(dateStr) - new Date()) / 86400000);
+}
+function repColor(rep) {
+  const cols = ['#4a90d9','#2ecc8a','#f5a623','#e8512a','#9b59b6','#e84040','#1abc9c','#f39c12'];
+  let h = 0; for (let i = 0; i < rep.length; i++) h = (h * 31 + rep.charCodeAt(i)) % cols.length;
+  return cols[h];
+}
+
+// ═══════════════════════════════════════════
+//  SCORE PREVIEW IN MODAL
+// ═══════════════════════════════════════════
+function updateScorePreview() {
+  const s = (parseInt(document.getElementById('e_jam').value)||0)*10
+          + (parseInt(document.getElementById('e_email').value)||0)*5
+          + (parseInt(document.getElementById('e_action').value)||0)*15
+          - (parseInt(document.getElementById('e_noResp').value)||0)*10
+          - (parseInt(document.getElementById('e_missed').value)||0)*15;
+  document.getElementById('previewScore').textContent = s;
+  document.getElementById('previewFlames').textContent = flames(s);
+  const st = s >= 60 ? 'Healthy' : s >= 20 ? 'At Risk' : 'Critical';
+  const cls = st === 'Healthy' ? 'b-healthy' : st === 'At Risk' ? 'b-risk' : 'b-critical';
+  document.getElementById('previewStatus').innerHTML = `<span class="badge ${cls}">${st}</span>`;
+}
+
+// ═══════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════
+function openAddModal() {
+  editId = null;
+  document.getElementById('modalTitle').textContent = 'Add Client';
+  const fields = ['f_name','f_monthly','f_last_action','f_next_action','f_why'];
+  fields.forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f_rep').value = document.getElementById('repNameInput').value || '';
+  ['f_renewal','f_last_contact','f_next_touch'].forEach(id => document.getElementById(id).value = '');
+  ['e_jam','e_email','e_action','e_noResp','e_missed'].forEach(id => document.getElementById(id).value = 0);
+  updateScorePreview();
+  document.getElementById('modalBg').classList.add('open');
+}
+function openEditModal(id) {
+  const c = clients.find(x => x.id === id); if (!c) return;
+  editId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Client';
+  document.getElementById('f_name').value = c.name || '';
+  document.getElementById('f_rep').value = c.rep || '';
+  document.getElementById('f_program').value = c.program || 'ELITE';
+  document.getElementById('f_monthly').value = c.monthly || '';
+  document.getElementById('f_renewal').value = c.renewal || '';
+  document.getElementById('f_renew_odds').value = c.renew_odds || 'High';
+  document.getElementById('f_last_contact').value = c.last_contact || '';
+  document.getElementById('f_next_touch').value = c.next_touch || '';
+  document.getElementById('f_touch_type').value = c.touch_type || 'Call';
+  document.getElementById('f_last_action').value = c.last_action || '';
+  document.getElementById('e_jam').value = c.e_jam || 0;
+  document.getElementById('e_email').value = c.e_email || 0;
+  document.getElementById('e_action').value = c.e_action || 0;
+  document.getElementById('e_noResp').value = c.e_noResp || 0;
+  document.getElementById('e_missed').value = c.e_missed || 0;
+  document.getElementById('f_next_action').value = c.next_action || '';
+  document.getElementById('f_why').value = c.why || '';
+  updateScorePreview();
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function closeModalBg(e) { if (e.target.id === 'modalBg') closeModal(); }
+
+function saveClient() {
+  const name = document.getElementById('f_name').value.trim();
+  const rep = document.getElementById('f_rep').value.trim();
+  const nextAction = document.getElementById('f_next_action').value.trim();
+  const why = document.getElementById('f_why').value.trim();
+  if (!name || !rep || !nextAction || !why) {
+    alert('Required fields: Client Name, Rep Owner, Next Action, and Why?'); return;
+  }
+  const obj = {
+    id: editId || ('c' + Date.now()),
+    name, rep,
+    program: document.getElementById('f_program').value,
+    monthly: parseFloat(document.getElementById('f_monthly').value) || 0,
+    renewal: document.getElementById('f_renewal').value,
+    renew_odds: document.getElementById('f_renew_odds').value,
+    last_contact: document.getElementById('f_last_contact').value,
+    next_touch: document.getElementById('f_next_touch').value,
+    touch_type: document.getElementById('f_touch_type').value,
+    last_action: document.getElementById('f_last_action').value,
+    e_jam: parseInt(document.getElementById('e_jam').value) || 0,
+    e_email: parseInt(document.getElementById('e_email').value) || 0,
+    e_action: parseInt(document.getElementById('e_action').value) || 0,
+    e_noResp: parseInt(document.getElementById('e_noResp').value) || 0,
+    e_missed: parseInt(document.getElementById('e_missed').value) || 0,
+    next_action: nextAction,
+    why
+  };
+  if (editId) { const i = clients.findIndex(x => x.id === editId); clients[i] = obj; }
+  else clients.push(obj);
+  persist(); closeModal(); renderAll();
+}
+function deleteClient(id) {
+  if (!confirm('Delete this client? This cannot be undone.')) return;
+  clients = clients.filter(x => x.id !== id);
+  persist(); renderAll();
+}
+
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function renderAll() { renderStats(); renderDashboard(); renderTable(); }
+
+function renderStats() {
+  const repVal = document.getElementById('repFilter').value;
+  const f = repVal === 'all' ? clients : clients.filter(c => c.rep === repVal);
+  const healthy = f.filter(c => clientStatus(c) === 'Healthy').length;
+  const atRisk = f.filter(c => clientStatus(c) === 'At Risk').length;
+  const crit = f.filter(c => clientStatus(c) === 'Critical').length;
+  const mrr = f.reduce((a,c) => a + (c.monthly||0), 0);
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Clients</div><div class="stat-val">${f.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Healthy</div><div class="stat-val green">${healthy}</div></div>
+    <div class="stat-card"><div class="stat-label">At Risk</div><div class="stat-val amber">${atRisk}</div></div>
+    <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-val red">${crit}</div></div>
+    <div class="stat-card"><div class="stat-label">Total ARR</div><div class="stat-val accent">$${mrr.toLocaleString()}</div></div>`;
+}
+
+function renderDashboard() {
+  const healthy = clients.filter(c => clientStatus(c) === 'Healthy').sort((a,b) => calcScore(b) - calcScore(a));
+  const notHealthy = clients.filter(c => clientStatus(c) !== 'Healthy').sort((a,b) => calcScore(a) - calcScore(b));
+  const handsOn = clients.filter(c => { const d = daysToRenewal(c.renewal); return d !== null && d >= 0 && d <= 90 && calcScore(c) < 40; });
+
+  document.getElementById('alertBanner').innerHTML = handsOn.length
+    ? `<div class="alert-banner">🚨 <b>${handsOn.length} client${handsOn.length>1?'s':''} — ALL HANDS ON DECK:</b>&nbsp;Low engagement + renewal within 90 days → ${handsOn.map(c=>`<b>${c.name}</b>`).join(', ')}</div>` : '';
+
+  document.getElementById('dashHealthy').innerHTML = healthy.length
+    ? healthy.slice(0,7).map(c => `<div class="client-row"><span class="client-row-name">${c.name}</span><div class="client-row-meta"><span class="rep-chip" style="color:${repColor(c.rep)}">${c.rep}</span><span class="flames">${flames(calcScore(c))}</span></div></div>`).join('')
+    : '<div class="empty-state">No healthy clients yet</div>';
+
+  document.getElementById('dashCritical').innerHTML = notHealthy.length
+    ? notHealthy.slice(0,7).map(c => { const st = clientStatus(c); return `<div class="client-row"><span class="client-row-name">${c.name}</span><div class="client-row-meta"><span class="rep-chip" style="color:${repColor(c.rep)}">${c.rep}</span><span class="badge ${st==='At Risk'?'b-risk':'b-critical'}">${st}</span></div></div>`; }).join('')
+    : '<div class="empty-state">No critical clients — great work!</div>';
+
+  const soon = clients.filter(c => { const d = daysToRenewal(c.renewal); return d !== null && d >= 0 && d <= 90; }).sort((a,b) => daysToRenewal(a.renewal) - daysToRenewal(b.renewal));
+  document.getElementById('dashRenewal').innerHTML = soon.length
+    ? soon.map(c => {
+        const d = daysToRenewal(c.renewal);
+        const urg = d <= 30 ? 'b-critical' : d <= 60 ? 'b-risk' : 'b-renewal-ok';
+        const oddsClass = c.renew_odds === 'High' ? 'odds-high' : c.renew_odds === 'Low' ? 'odds-low' : 'odds-med';
+        return `<div class="client-row"><span class="client-row-name">${c.name}</span><div class="client-row-meta"><span class="rep-chip" style="color:${repColor(c.rep)}">${c.rep}</span><span class="badge ${urg}">${d}d left</span><span class="${oddsClass}" style="font-size:12px;font-weight:500">${c.renew_odds||'—'}</span><span style="font-size:12px;color:var(--text2)">${flames(calcScore(c))}</span></div></div>`;
+      }).join('')
+    : '<div class="empty-state">No renewals in the next 90 days</div>';
+}
+
+function renderTable() {
+  updateRepDropdown();
+  const repF = document.getElementById('repFilter').value;
+  const statF = document.getElementById('statusFilter').value;
+  const progF = document.getElementById('programFilter').value;
+  const oddsF = document.getElementById('oddsFilter').value;
+  const myRep = document.getElementById('repNameInput').value.trim();
+  let rows = clients.filter(c => {
+    if (repF !== 'all' && c.rep !== repF) return false;
+    if (statF !== 'all' && clientStatus(c) !== statF) return false;
+    if (progF !== 'all' && c.program !== progF) return false;
+    if (oddsF !== 'all' && c.renew_odds !== oddsF) return false;
+    if (myClientsActive && myRep && c.rep !== myRep) return false;
+    return true;
+  });
+  const tbody = document.getElementById('clientTbody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="16" style="text-align:center;padding:2.5rem;color:var(--text3)">No clients match this filter</td></tr>`;
+    renderStats(); return;
+  }
+  tbody.innerHTML = rows.map(c => {
+    const s = calcScore(c);
+    const st = clientStatus(c);
+    const d = daysToRenewal(c.renewal);
+    const dStr = d === null ? '—' : `${d}d`;
+    const urgRenewal = d !== null && d >= 0 && d <= 90 && s < 40;
+    const stCls = st === 'Healthy' ? 'b-healthy' : st === 'At Risk' ? 'b-risk' : 'b-critical';
+    const oddsCls = c.renew_odds === 'High' ? 'odds-high' : c.renew_odds === 'Low' ? 'odds-low' : 'odds-med';
+    const pct = Math.min(100, Math.max(0, s));
+    const barColor = s >= 60 ? 'var(--green)' : s >= 20 ? 'var(--amber)' : 'var(--red)';
+    return `<tr>
+      <td class="td-name">${c.name}</td>
+      <td class="td-rep" style="color:${repColor(c.rep)}">${c.rep}</td>
+      <td><span class="badge b-prog">${c.program}</span></td>
+      <td style="font-size:12px;white-space:nowrap">${c.renewal||'—'}</td>
+      <td><span class="badge ${urgRenewal?'b-renewal-urgent':'b-renewal-ok'}">${dStr}</span></td>
+      <td style="font-family:var(--mono);font-size:12px">$${(c.monthly||0).toLocaleString()}</td>
+      <td>
+        <div class="score-bar-wrap">
+          <span class="score-num" style="color:${barColor}">${s}</span>
+          <div class="score-bar-bg"><div class="score-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        </div>
+      </td>
+      <td class="flames">${flames(s)}</td>
+      <td><span class="badge ${stCls}">${st}</span></td>
+      <td style="font-size:11px;white-space:nowrap">${c.last_contact||'—'}</td>
+      <td style="font-size:11px;white-space:nowrap">${c.next_touch||'—'}</td>
+      <td style="font-size:11px">${c.touch_type||'—'}</td>
+      <td><span class="${oddsCls}" style="font-size:12px;font-weight:600">${c.renew_odds||'—'}</span></td>
+      <td class="td-action">${c.next_action||'—'}</td>
+      <td class="td-why">${c.why||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="openEditModal('${c.id}')">Edit</button>
+        <button class="btn ghost" style="padding:3px 8px;font-size:11px;margin-right:4px;color:var(--blue);border-color:rgba(74,144,217,.3)" onclick="printOneClient('${c.id}')">&#x1F5A8;</button>
+        <button class="btn ghost" style="padding:3px 8px;font-size:11px;color:var(--red);border-color:rgba(232,64,64,.3)" onclick="deleteClient('${c.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  renderStats();
+}
+
+function updateRepDropdown() {
+  const sel = document.getElementById('repFilter');
+  const cur = sel.value;
+  const reps = [...new Set(clients.map(c => c.rep).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="all">All Reps</option>' + reps.map(r => `<option value="${r}"${r===cur?' selected':''}>${r}</option>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  TABS / FILTERS
+// ═══════════════════════════════════════════
+function switchTab(name) {
+  document.getElementById('tab-dashboard').style.display = name === 'dashboard' ? 'block' : 'none';
+  document.getElementById('tab-clients').style.display = name === 'clients' ? 'block' : 'none';
+  document.getElementById('tab-dashboard-btn').classList.toggle('active', name === 'dashboard');
+  document.getElementById('tab-clients-btn').classList.toggle('active', name === 'clients');
+}
+function toggleMyClients() {
+  const myRep = document.getElementById('repNameInput').value.trim();
+  if (!myRep && !myClientsActive) { alert('Enter your name in the "Your name" field first.'); return; }
+  myClientsActive = !myClientsActive;
+  document.getElementById('myClientsBtn').textContent = myClientsActive ? 'Show All Clients' : 'Show My Clients';
+  const hint = document.getElementById('myClientsHint');
+  hint.textContent = myClientsActive ? `Showing: ${myRep} only` : '';
+  hint.classList.toggle('show', myClientsActive);
+  renderTable();
+}
+function onRepNameChange() {
+  if (myClientsActive) renderTable();
+}
+
+// ═══════════════════════════════════════════
+//  GOOGLE SHEETS
+// ═══════════════════════════════════════════
+const APPS_SCRIPT = `// GSLI Scorecard — Apps Script (paste in Extensions → Apps Script)
+const SHEET_NAME = 'Clients';
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(['id','name','rep','program','monthly','renewal','renew_odds',
+      'last_contact','next_touch','touch_type','last_action',
+      'e_jam','e_email','e_action','e_noResp','e_missed',
+      'next_action','why']);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  const sh = getOrCreateSheet();
+  const data = sh.getDataRange().getValues();
+  const headers = data[0];
+  const rows = data.slice(1).map(r => {
+    const obj = {};
+    headers.forEach((h,i) => obj[h] = r[i]);
+    return obj;
+  });
+  return ContentService
+    .createTextOutput(JSON.stringify({ok:true, clients:rows}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const sh = getOrCreateSheet();
+  if (body.action === 'push') {
+    sh.clearContents();
+    sh.appendRow(['id','name','rep','program','monthly','renewal','renew_odds',
+      'last_contact','next_touch','touch_type','last_action',
+      'e_jam','e_email','e_action','e_noResp','e_missed',
+      'next_action','why']);
+    (body.clients || []).forEach(c => {
+      sh.appendRow([c.id,c.name,c.rep,c.program,c.monthly,c.renewal,c.renew_odds,
+        c.last_contact,c.next_touch,c.touch_type,c.last_action,
+        c.e_jam,c.e_email,c.e_action,c.e_noResp,c.e_missed,
+        c.next_action,c.why]);
+    });
+    return ContentService
+      .createTextOutput(JSON.stringify({ok:true, pushed: (body.clients||[]).length}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ok:false, error:'Unknown action'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function toggleSheetsPanel() {
+  const panel = document.getElementById('sheetsPanel');
+  panel.classList.toggle('open');
+  if (sheetsWebAppUrl) document.getElementById('sheetsUrl').value = sheetsWebAppUrl;
+}
+
+function copyAppsScript() {
+  navigator.clipboard.writeText(APPS_SCRIPT).then(() => alert('Apps Script code copied! Paste it in Extensions → Apps Script.'));
+}
+
+function connectSheets() {
+  const url = document.getElementById('sheetsUrl').value.trim();
+  if (!url || !url.startsWith('https://script.google.com')) { showSheetsStatus('Please enter a valid Apps Script Web App URL', 'err'); return; }
+  sheetsWebAppUrl = url;
+  localStorage.setItem('gsli_sheetsUrl', url);
+  sheetsConnected = true;
+  document.getElementById('sheetsBtnContent').innerHTML = '<span class="sheets-dot"></span>Sheets Connected';
+  showSheetsStatus('✓ URL saved. Click "Push to Sheets" to upload your data or "Pull from Sheets" to import.', 'ok');
+}
+
+async function testSheets() {
+  const url = document.getElementById('sheetsUrl').value.trim() || sheetsWebAppUrl;
+  if (!url) { showSheetsStatus('Enter the Web App URL first', 'err'); return; }
+  showSheetsStatus('Testing connection...', 'ok');
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.ok !== undefined) showSheetsStatus(`✓ Connection successful! Found ${(data.clients||[]).length} clients in the sheet.`, 'ok');
+    else showSheetsStatus('Connection worked but received unexpected response', 'err');
+  } catch(e) { showSheetsStatus('Connection failed: ' + e.message + '. Make sure you set access to "Anyone" when deploying.', 'err'); }
+}
+
+async function pushToSheets() {
+  const url = sheetsWebAppUrl || document.getElementById('sheetsUrl').value.trim();
+  if (!url) { showSheetsStatus('Connect to a sheet first', 'err'); return; }
+  showSheetsStatus('Pushing ' + clients.length + ' clients to Google Sheets...', 'ok');
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'push', clients }),
+      headers: { 'Content-Type': 'text/plain' }
+    });
+    const data = await res.json();
+    if (data.ok) showSheetsStatus(`✓ Pushed ${data.pushed} clients to Google Sheets successfully!`, 'ok');
+    else showSheetsStatus('Push failed: ' + (data.error||'Unknown error'), 'err');
+  } catch(e) { showSheetsStatus('Push failed: ' + e.message, 'err'); }
+}
+
+async function pullFromSheets() {
+  const url = sheetsWebAppUrl || document.getElementById('sheetsUrl').value.trim();
+  if (!url) { showSheetsStatus('Connect to a sheet first', 'err'); return; }
+  showSheetsStatus('Pulling from Google Sheets...', 'ok');
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.ok && Array.isArray(data.clients)) {
+      const imported = data.clients.filter(c => c.id && c.name).map(c => ({
+        ...c,
+        monthly: parseFloat(c.monthly)||0,
+        e_jam: parseInt(c.e_jam)||0,
+        e_email: parseInt(c.e_email)||0,
+        e_action: parseInt(c.e_action)||0,
+        e_noResp: parseInt(c.e_noResp)||0,
+        e_missed: parseInt(c.e_missed)||0,
+      }));
+      clients = imported;
+      persist();
+      renderAll();
+      showSheetsStatus(`✓ Pulled ${imported.length} clients from Google Sheets!`, 'ok');
+    } else showSheetsStatus('Pull failed: ' + (data.error||'No data returned'), 'err');
+  } catch(e) { showSheetsStatus('Pull failed: ' + e.message, 'err'); }
+}
+
+function showSheetsStatus(msg, type) {
+  const el = document.getElementById('sheetsStatus');
+  el.innerHTML = `<div class="sheets-status ${type}">${msg}</div>`;
+}
+
+// ═══════════════════════════════════════════
+//  PRINT
+// ═══════════════════════════════════════════
+function openPrintModal() { document.getElementById('printModalBg').classList.add('open'); }
+function closePrintModal() { document.getElementById('printModalBg').classList.remove('open'); }
+function closePrintModalBg(e) { if (e.target.id === 'printModalBg') closePrintModal(); }
+
+function scoreBarColor(s) {
+  return s >= 60 ? '#2ecc8a' : s >= 20 ? '#f5a623' : '#e84040';
+}
+
+function buildClientSheetHTML(c, isFirst) {
+  const s = calcScore(c);
+  const st = clientStatus(c);
+  const d = daysToRenewal(c.renewal);
+  const dStr = d === null ? '—' : `${d} days`;
+  const dColor = d !== null && d <= 30 ? '#cc2222' : d !== null && d <= 90 ? '#c07800' : '#1a8a5a';
+  const barColor = scoreBarColor(s);
+  const pct = Math.min(100, Math.max(0, s));
+  const stClass = st === 'Healthy' ? 'healthy' : st === 'At Risk' ? 'risk' : 'critical';
+  const oddsColor = c.renew_odds === 'High' ? 'green' : c.renew_odds === 'Low' ? 'red' : 'amber';
+  const today = new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+
+  const engRows = [
+    { label: 'JAM Sessions Attended', count: c.e_jam||0, pts: (c.e_jam||0)*10, pos: true },
+    { label: 'Email Responses', count: c.e_email||0, pts: (c.e_email||0)*5, pos: true },
+    { label: 'Actions Taken', count: c.e_action||0, pts: (c.e_action||0)*15, pos: true },
+    { label: 'No-Responses (30+ days)', count: c.e_noResp||0, pts: -((c.e_noResp||0)*10), pos: false },
+    { label: 'Missed Scheduled Calls', count: c.e_missed||0, pts: -((c.e_missed||0)*15), pos: false },
+  ];
+
+  return `
+<div class="print-client-page${isFirst ? ' first-client' : ''}">
+  <div class="pc-header">
+    <div>
+      <div class="pc-client-name">${c.name}</div>
+      <div class="pc-rep-line">Rep: <strong>${c.rep}</strong> &nbsp;·&nbsp; Program: <strong>${c.program}</strong></div>
+    </div>
+    <div class="pc-header-right">
+      <div class="pc-program-badge">${c.program}</div>
+      <div class="pc-date">Printed ${today}</div>
+    </div>
+  </div>
+
+  <div class="pc-score-hero">
+    <div class="pc-score-box accent">
+      <div class="pc-score-box-label">Engagement Score</div>
+      <div class="pc-score-big">${s}</div>
+      <div class="pc-score-bar-bg"><div class="pc-score-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+      <div class="pc-score-sub">0 = ❄️ Cold &nbsp;·&nbsp; 80+ = 🔥🔥🔥🔥🔥</div>
+    </div>
+    <div class="pc-score-box">
+      <div class="pc-score-box-label">Flames</div>
+      <div class="pc-flames-big">${flames(s)}</div>
+      <div class="pc-score-sub">${s>=80?'Superstar':s>=60?'Thriving':s>=40?'Engaged':s>=20?'Warming Up':'Cold'}</div>
+    </div>
+    <div class="pc-score-box">
+      <div class="pc-score-box-label">Client Status</div>
+      <div class="pc-status-print ${stClass}">${st === 'At Risk' ? '⚠️ At Risk' : st === 'Critical' ? '🔴 Critical' : '✅ Healthy'}</div>
+      <div class="pc-score-sub">${st === 'Healthy' ? '60+ score' : st === 'At Risk' ? '20–59 score' : 'Under 20'}</div>
+    </div>
+    <div class="pc-score-box">
+      <div class="pc-score-box-label">Renewal Likelihood</div>
+      <div class="pc-info-val ${oddsColor}" style="font-size:18px;font-weight:700;margin-top:4px">${c.renew_odds || '—'}</div>
+      <div class="pc-score-sub">Assessed by rep</div>
+    </div>
+  </div>
+
+  <div class="pc-grid pc-grid-3">
+    <div class="pc-info-block">
+      <div class="pc-info-label">Annual Contract Value</div>
+      <div class="pc-info-val mono">$${(c.monthly||0).toLocaleString()}</div>
+    </div>
+    <div class="pc-info-block">
+      <div class="pc-info-label">Renewal Date</div>
+      <div class="pc-info-val">${c.renewal || '—'}</div>
+    </div>
+    <div class="pc-info-block">
+      <div class="pc-info-label">Days to Renewal</div>
+      <div class="pc-info-val" style="color:${dColor}">${dStr}</div>
+      ${d !== null ? `<div class="pc-renewal-bar" style="width:${Math.min(100,Math.max(0,100-(d/365*100)))}%;background:${dColor}"></div>` : ''}
+    </div>
+    <div class="pc-info-block">
+      <div class="pc-info-label">Last Contact Date</div>
+      <div class="pc-info-val">${c.last_contact || '—'}</div>
+    </div>
+    <div class="pc-info-block">
+      <div class="pc-info-label">Next Scheduled Touch</div>
+      <div class="pc-info-val">${c.next_touch || '—'}</div>
+    </div>
+    <div class="pc-info-block">
+      <div class="pc-info-label">Touch Type</div>
+      <div class="pc-info-val">${c.touch_type || '—'}</div>
+    </div>
+  </div>
+
+  <div class="pc-info-block" style="margin-bottom:10px">
+    <div class="pc-info-label">Last Meaningful Action</div>
+    <div class="pc-info-val">${c.last_action || '—'}</div>
+  </div>
+
+  <div class="pc-section-title">Engagement Score Breakdown</div>
+  ${engRows.map(r => `
+  <div class="pc-eng-row">
+    <span class="pc-eng-label">${r.label}</span>
+    <span style="color:#aaa;font-size:11px">× ${r.count}</span>
+    <span class="pc-eng-val ${r.pos ? 'pos' : 'neg'}">${r.pts >= 0 ? '+' : ''}${r.pts} pts</span>
+  </div>`).join('')}
+  <div class="pc-eng-row" style="border-top:2px solid #e8512a;margin-top:4px;padding-top:8px">
+    <span style="font-weight:700;color:#111">Total Engagement Score</span>
+    <span></span>
+    <span class="pc-eng-val" style="font-size:15px;color:${barColor}">${s}</span>
+  </div>
+
+  <div class="pc-section-title">Action Plan</div>
+  <div class="pc-note-box urgent">
+    <div class="pc-note-label">Next Action</div>
+    <div class="pc-note-text">${c.next_action || '—'}</div>
+  </div>
+  <div class="pc-note-box">
+    <div class="pc-note-label">Why This Status?</div>
+    <div class="pc-note-text">${c.why || '—'}</div>
+  </div>
+
+  <div class="pc-footer">
+    <span>GSLI Client Success Scorecard</span>
+    <span>${c.rep} &nbsp;·&nbsp; ${today}</span>
+  </div>
+</div>`;
+}
+
+function buildCoverHTML(repName, clientList) {
+  const healthy = clientList.filter(c => clientStatus(c) === 'Healthy').length;
+  const atRisk = clientList.filter(c => clientStatus(c) === 'At Risk').length;
+  const crit = clientList.filter(c => clientStatus(c) === 'Critical').length;
+  const arr = clientList.reduce((a,c) => a + (c.monthly||0), 0);
+  const today = new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+
+  return `
+<div class="print-cover">
+  <div class="print-cover-accent"></div>
+  <div class="print-cover-logo">GSLI <span>Client</span></div>
+  <div class="print-cover-sub">Success Scorecard</div>
+  <div class="print-cover-divider"></div>
+  <div class="print-cover-rep-label">Book of Business</div>
+  <div class="print-cover-rep">${repName || 'All Representatives'}</div>
+  <div class="print-cover-stats">
+    <div class="print-cover-stat">
+      <div class="print-cover-stat-val green">${healthy}</div>
+      <div class="print-cover-stat-label">Healthy</div>
+    </div>
+    <div class="print-cover-stat">
+      <div class="print-cover-stat-val amber">${atRisk}</div>
+      <div class="print-cover-stat-label">At Risk</div>
+    </div>
+    <div class="print-cover-stat">
+      <div class="print-cover-stat-val red">${crit}</div>
+      <div class="print-cover-stat-label">Critical</div>
+    </div>
+    <div class="print-cover-stat">
+      <div class="print-cover-stat-val" style="color:#ff7a4d">${clientList.length}</div>
+      <div class="print-cover-stat-label">Total Clients</div>
+    </div>
+  </div>
+  <div class="print-cover-divider"></div>
+  <div class="print-cover-stat-val" style="color:#fff;font-size:22px">Total ARR: $${arr.toLocaleString()}</div>
+  <div style="margin-top:8px"></div>
+  <div class="print-cover-date">${today}</div>
+</div>`;
+}
+
+function doPrint(repName, clientList) {
+  if (!clientList.length) { alert('No clients to print.'); return; }
+  closePrintModal();
+  const sorted = [...clientList].sort((a,b) => a.name.localeCompare(b.name));
+  const coverHtml = buildCoverHTML(repName, sorted);
+  const sheetsHtml = sorted.map((c, i) => buildClientSheetHTML(c, i === 0)).join('');
+  document.getElementById('printArea').innerHTML = coverHtml + sheetsHtml;
+  setTimeout(() => { window.print(); }, 120);
+}
+
+function printBook() {
+  const repF = document.getElementById('repFilter').value;
+  const statF = document.getElementById('statusFilter').value;
+  const progF = document.getElementById('programFilter').value;
+  let list = clients.filter(c => {
+    if (repF !== 'all' && c.rep !== repF) return false;
+    if (statF !== 'all' && clientStatus(c) !== statF) return false;
+    if (progF !== 'all' && c.program !== progF) return false;
+    return true;
+  });
+  const repName = repF !== 'all' ? repF : (document.getElementById('repNameInput').value.trim() || null);
+  doPrint(repName, list);
+}
+
+function printMyBook() {
+  const myRep = document.getElementById('repNameInput').value.trim();
+  if (!myRep) { alert('Enter your name in the "Your name" field first.'); return; }
+  const list = clients.filter(c => c.rep === myRep);
+  doPrint(myRep, list);
+}
+
+function printOneClient(id) {
+  const c = clients.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('printArea').innerHTML = buildClientSheetHTML(c, true);
+  setTimeout(() => { window.print(); }, 120);
+}
+
+// ═══════════════════════════════════════════
+//  REPORT GENERATOR
+// ═══════════════════════════════════════════
+let rptPeriod = 'week';
+let rptScope = 'my';
+
+function openReportModal() {
+  // populate rep dropdown
+  const sel = document.getElementById('rptRepSelect');
+  const reps = [...new Set(clients.map(c => c.rep).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">— choose rep —</option>' + reps.map(r => `<option>${r}</option>`).join('');
+  // pre-fill my name
+  const myRep = document.getElementById('repNameInput').value.trim();
+  if (myRep) sel.value = myRep;
+  document.getElementById('reportModalBg').classList.add('open');
+}
+function closeReportModal() { document.getElementById('reportModalBg').classList.remove('open'); }
+function closeReportModalBg(e) { if (e.target.id === 'reportModalBg') closeReportModal(); }
+
+function setPeriod(p, el) {
+  rptPeriod = p;
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('customRangeWrap').classList.toggle('show', p === 'custom');
+}
+function setScope(s, el) {
+  rptScope = s;
+  document.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('repSelectWrap').classList.toggle('show', s === 'rep');
+}
+
+function getPeriodDates() {
+  const now = new Date();
+  let from, to;
+  to = new Date(now); to.setHours(23,59,59,999);
+  if (rptPeriod === 'week') {
+    from = new Date(now); from.setDate(now.getDate() - now.getDay()); from.setHours(0,0,0,0);
+  } else if (rptPeriod === 'month') {
+    from = new Date(now.getFullYear(), now.getMonth(), 1);
+  } else if (rptPeriod === 'quarter') {
+    const q = Math.floor(now.getMonth()/3);
+    from = new Date(now.getFullYear(), q*3, 1);
+  } else if (rptPeriod === '30') {
+    from = new Date(now); from.setDate(now.getDate()-30); from.setHours(0,0,0,0);
+  } else if (rptPeriod === '90') {
+    from = new Date(now); from.setDate(now.getDate()-90); from.setHours(0,0,0,0);
+  } else {
+    const f = document.getElementById('rpt_from').value;
+    const t = document.getElementById('rpt_to').value;
+    if (!f || !t) { alert('Please select a date range.'); return null; }
+    from = new Date(f); to = new Date(t); to.setHours(23,59,59,999);
+  }
+  return { from, to };
+}
+function periodLabel() {
+  const labels = { week:'This Week', month:'This Month', quarter:'This Quarter', '30':'Last 30 Days', '90':'Last 90 Days' };
+  if (rptPeriod === 'custom') {
+    const f = document.getElementById('rpt_from').value;
+    const t = document.getElementById('rpt_to').value;
+    return `${f} — ${t}`;
+  }
+  return labels[rptPeriod] || rptPeriod;
+}
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—'; }
+function today() { return new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
+
+// Build summary stats for a list of clients
+function repStats(list) {
+  const healthy = list.filter(c => clientStatus(c) === 'Healthy').length;
+  const atRisk = list.filter(c => clientStatus(c) === 'At Risk').length;
+  const crit = list.filter(c => clientStatus(c) === 'Critical').length;
+  const arr = list.reduce((a,c)=>a+(c.monthly||0),0);
+  const avgScore = list.length ? Math.round(list.reduce((a,c)=>a+calcScore(c),0)/list.length) : 0;
+  const handsOn = list.filter(c => { const d=daysToRenewal(c.renewal); return d!==null&&d>=0&&d<=90&&calcScore(c)<40; });
+  const renewingSoon = list.filter(c => { const d=daysToRenewal(c.renewal); return d!==null&&d>=0&&d<=90; });
+  return { healthy, atRisk, crit, arr, avgScore, handsOn, renewingSoon, total: list.length };
+}
+
+function buildReportCover(title, repLabel, period, stats) {
+  return `<div class="rpt-cover">
+  <div class="rpt-cover-stripe"></div>
+  <div class="rpt-cover-logo">GSLI <span>Client</span></div>
+  <div class="rpt-cover-type">Manager Report</div>
+  <div class="rpt-divider"></div>
+  <div class="rpt-cover-title">${title || 'Client Health Report'}</div>
+  <div class="rpt-cover-sub">${repLabel}</div>
+  <div class="rpt-cover-period">${period}</div>
+  <div class="rpt-cover-stats">
+    <div class="rpt-cover-stat"><div class="rpt-cs-val w">${stats.total}</div><div class="rpt-cs-label">Clients</div></div>
+    <div class="rpt-cover-stat"><div class="rpt-cs-val g">${stats.healthy}</div><div class="rpt-cs-label">Healthy</div></div>
+    <div class="rpt-cover-stat"><div class="rpt-cs-val a">${stats.atRisk}</div><div class="rpt-cs-label">At Risk</div></div>
+    <div class="rpt-cover-stat"><div class="rpt-cs-val r">${stats.crit}</div><div class="rpt-cs-label">Critical</div></div>
+  </div>
+  <div class="rpt-divider"></div>
+  <div class="rpt-cs-val" style="color:#fff;font-size:20px">Total ARR: $${stats.arr.toLocaleString()}</div>
+  <div style="margin-top:10px"></div>
+  <div class="rpt-cover-date">Generated ${today()}</div>
+</div>`;
+}
+
+function buildMasterSummaryPage(allClients, period, repLabel, title) {
+  const st = repStats(allClients);
+  const reps = [...new Set(allClients.map(c=>c.rep).filter(Boolean))].sort();
+  const today_ = today();
+
+  // Per-rep scorecard table
+  const repRows = reps.map(rep => {
+    const rc = allClients.filter(c=>c.rep===rep);
+    const rs = repStats(rc);
+    const avgFlame = rs.avgScore>=80?'🔥🔥🔥🔥🔥':rs.avgScore>=60?'🔥🔥🔥':rs.avgScore>=40?'🔥🔥':rs.avgScore>=20?'🔥':'❄️';
+    const rowClass = rs.crit > 0 ? 'crit' : rs.atRisk > rs.healthy ? 'warn' : '';
+    return `<tr class="${rowClass}">
+      <td><strong>${rep}</strong></td>
+      <td>${rs.total}</td>
+      <td style="color:#1a8a5a;font-weight:600">${rs.healthy}</td>
+      <td style="color:#c07800;font-weight:600">${rs.atRisk}</td>
+      <td style="color:#cc2222;font-weight:600">${rs.crit}</td>
+      <td style="font-family:'DM Mono',monospace">$${rs.arr.toLocaleString()}</td>
+      <td>${rs.avgScore} <span class="rpt-flames">${avgFlame}</span></td>
+      <td>${rs.renewingSoon.length > 0 ? `<span style="color:#c07800;font-weight:600">${rs.renewingSoon.length}</span>` : '—'}</td>
+    </tr>`;
+  }).join('');
+
+  // All-hands-on-deck alerts
+  const handsOnRows = st.handsOn.map(c => {
+    const d = daysToRenewal(c.renewal);
+    return `<div class="rpt-hands-on">
+      <div class="rpt-hands-on-title">🚨 ${c.name} — ${c.rep}</div>
+      <div class="rpt-hands-on-text">Score: ${calcScore(c)} · Renewal in <strong>${d} days</strong> · Odds: ${c.renew_odds||'—'} · ARR: $${(c.monthly||0).toLocaleString()}</div>
+      <div class="rpt-hands-on-text" style="margin-top:4px">Next Action: ${c.next_action||'—'}</div>
+    </div>`;
+  }).join('') || '<p style="font-size:12px;color:#aaa">No all-hands-on-deck situations — great news!</p>';
+
+  // Critical/at-risk table
+  const riskClients = allClients.filter(c=>clientStatus(c)!=='Healthy').sort((a,b)=>calcScore(a)-calcScore(b));
+  const riskRows = riskClients.map(c => {
+    const s = calcScore(c); const st2 = clientStatus(c); const d = daysToRenewal(c.renewal);
+    const bc = st2==='Critical'?'c':'a';
+    return `<tr class="${st2==='Critical'?'crit':'warn'}">
+      <td><strong>${c.name}</strong></td>
+      <td>${c.rep}</td>
+      <td><span class="rpt-badge ${bc}">${st2}</span></td>
+      <td>${s} <span class="rpt-flames">${flames(s)}</span></td>
+      <td>${d!==null?d+'d':'—'}</td>
+      <td style="font-family:'DM Mono',monospace">$${(c.monthly||0).toLocaleString()}</td>
+      <td style="color:${c.renew_odds==='High'?'#1a8a5a':c.renew_odds==='Low'?'#cc2222':'#c07800'};font-weight:600">${c.renew_odds||'—'}</td>
+      <td>${c.next_action||'—'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:16px">No at-risk or critical clients</td></tr>`;
+
+  // Renewal pipeline
+  const renewalClients = allClients.filter(c=>{const d=daysToRenewal(c.renewal);return d!==null&&d>=0&&d<=180;})
+    .sort((a,b)=>daysToRenewal(a.renewal)-daysToRenewal(b.renewal));
+  const renewalRows = renewalClients.map(c => {
+    const d = daysToRenewal(c.renewal); const s = calcScore(c);
+    const urgCls = d<=30?'crit':d<=90?'warn':'';
+    return `<tr class="${urgCls}">
+      <td><strong>${c.name}</strong></td>
+      <td>${c.rep}</td>
+      <td>${c.renewal||'—'}</td>
+      <td><strong style="color:${d<=30?'#cc2222':d<=90?'#c07800':'#1a8a5a'}">${d}d</strong></td>
+      <td style="font-family:'DM Mono',monospace">$${(c.monthly||0).toLocaleString()}</td>
+      <td>${s} <span class="rpt-flames">${flames(s)}</span></td>
+      <td style="color:${c.renew_odds==='High'?'#1a8a5a':c.renew_odds==='Low'?'#cc2222':'#c07800'};font-weight:600">${c.renew_odds||'—'}</td>
+      <td><span class="rpt-badge ${clientStatus(c)==='Healthy'?'h':clientStatus(c)==='At Risk'?'a':'c'}">${clientStatus(c)}</span></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:16px">No renewals in next 180 days</td></tr>`;
+
+  return `<div class="rpt-page">
+  <div class="rpt-page-header">
+    <div>
+      <div class="rpt-period-pill">${period}</div>
+      <div class="rpt-page-title">${title || 'Master Client Health Summary'}</div>
+    </div>
+    <div class="rpt-page-meta">${repLabel}<br>${today_}</div>
+  </div>
+
+  <div class="rpt-kpi-row">
+    <div class="rpt-kpi accent"><div class="rpt-kpi-label">Total ARR</div><div class="rpt-kpi-val o">$${st.arr.toLocaleString()}</div></div>
+    <div class="rpt-kpi"><div class="rpt-kpi-label">Avg Eng. Score</div><div class="rpt-kpi-val">${st.avgScore}</div></div>
+    <div class="rpt-kpi"><div class="rpt-kpi-label">Healthy</div><div class="rpt-kpi-val g">${st.healthy}</div></div>
+    <div class="rpt-kpi"><div class="rpt-kpi-label">Critical</div><div class="rpt-kpi-val r">${st.crit}</div></div>
+  </div>
+
+  <div class="rpt-section-title">Rep Performance Scorecard</div>
+  <table class="rpt-table">
+    <thead><tr><th>Rep</th><th>Clients</th><th>Healthy</th><th>At Risk</th><th>Critical</th><th>ARR</th><th>Avg Score</th><th>Renewing ≤90d</th></tr></thead>
+    <tbody>${repRows}</tbody>
+  </table>
+
+  <div class="rpt-section-title">🚨 All Hands On Deck — Low Engagement + Renewal ≤90 Days</div>
+  ${handsOnRows}
+
+  <div class="rpt-section-title">⚠️ At-Risk &amp; Critical Clients</div>
+  <table class="rpt-table">
+    <thead><tr><th>Client</th><th>Rep</th><th>Status</th><th>Score</th><th>Days to Renewal</th><th>ARR</th><th>Renewal Odds</th><th>Next Action</th></tr></thead>
+    <tbody>${riskRows}</tbody>
+  </table>
+
+  <div class="rpt-section-title">🔄 Renewal Pipeline — Next 180 Days</div>
+  <table class="rpt-table">
+    <thead><tr><th>Client</th><th>Rep</th><th>Renewal Date</th><th>Days Left</th><th>ARR</th><th>Eng. Score</th><th>Odds</th><th>Status</th></tr></thead>
+    <tbody>${renewalRows}</tbody>
+  </table>
+
+  <div class="rpt-footer"><span>GSLI Client Success Scorecard — Manager Report</span><span>${today_}</span></div>
+</div>`;
+}
+
+function buildRepSectionPage(rep, repClients, period) {
+  const st = repStats(repClients);
+  const today_ = today();
+  const sorted = [...repClients].sort((a,b)=>clientStatus(a).localeCompare(clientStatus(b))||a.name.localeCompare(b.name));
+
+  const handsOn = st.handsOn.map(c => {
+    const d = daysToRenewal(c.renewal);
+    return `<div class="rpt-hands-on">
+      <div class="rpt-hands-on-title">🚨 ALL HANDS ON DECK — ${c.name}</div>
+      <div class="rpt-hands-on-text">Score: ${calcScore(c)} · Renewal in <strong>${d} days</strong> · ARR: $${(c.monthly||0).toLocaleString()} · Odds: ${c.renew_odds||'—'}</div>
+      <div class="rpt-hands-on-text" style="margin-top:3px">Next Action: ${c.next_action||'—'}</div>
+    </div>`;
+  }).join('');
+
+  const allRows = sorted.map(c => {
+    const s = calcScore(c); const st2 = clientStatus(c); const d = daysToRenewal(c.renewal);
+    const rc = st2==='Critical'?'crit':st2==='At Risk'?'warn':'';
+    const bc = st2==='Healthy'?'h':st2==='At Risk'?'a':'c';
+    return `<tr class="${rc}">
+      <td><strong>${c.name}</strong></td>
+      <td>${c.program}</td>
+      <td><span class="rpt-badge ${bc}">${st2}</span></td>
+      <td>${s} <span class="rpt-flames">${flames(s)}</span></td>
+      <td>${d!==null?d+'d':'—'}</td>
+      <td style="font-family:'DM Mono',monospace">$${(c.monthly||0).toLocaleString()}</td>
+      <td style="color:${c.renew_odds==='High'?'#1a8a5a':c.renew_odds==='Low'?'#cc2222':'#c07800'};font-weight:600">${c.renew_odds||'—'}</td>
+      <td style="font-size:10px">${c.next_touch||'—'}</td>
+      <td style="font-size:10px">${c.next_action||'—'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="9" style="text-align:center;color:#aaa;padding:16px">No clients</td></tr>`;
+
+  return `<div class="rpt-rep-section">
+  <div class="rpt-rep-header">
+    <div class="rpt-rep-name">${rep}</div>
+    <div class="rpt-rep-stats">
+      <div class="rpt-rep-stat"><div class="rpt-rep-stat-val" style="color:#fff">${st.total}</div><div class="rpt-rep-stat-label">Total</div></div>
+      <div class="rpt-rep-stat"><div class="rpt-rep-stat-val g">${st.healthy}</div><div class="rpt-rep-stat-label">Healthy</div></div>
+      <div class="rpt-rep-stat"><div class="rpt-rep-stat-val a">${st.atRisk}</div><div class="rpt-rep-stat-label">At Risk</div></div>
+      <div class="rpt-rep-stat"><div class="rpt-rep-stat-val r">${st.crit}</div><div class="rpt-rep-stat-label">Critical</div></div>
+      <div class="rpt-rep-stat"><div class="rpt-rep-stat-val" style="color:#ff7a4d">$${st.arr.toLocaleString()}</div><div class="rpt-rep-stat-label">ARR</div></div>
+    </div>
+  </div>
+  ${handsOn}
+  <table class="rpt-table">
+    <thead><tr><th>Client</th><th>Program</th><th>Status</th><th>Score</th><th>Days to Renewal</th><th>ARR</th><th>Odds</th><th>Next Touch</th><th>Next Action</th></tr></thead>
+    <tbody>${allRows}</tbody>
+  </table>
+  <div class="rpt-footer"><span>GSLI — ${rep} Client Report · ${period}</span><span>${today_}</span></div>
+</div>`;
+}
+
+function generateReport() {
+  const dates = getPeriodDates();
+  if (!dates) return;
+  const period = periodLabel();
+  const title = document.getElementById('rptTitle').value.trim();
+  const myRep = document.getElementById('repNameInput').value.trim();
+  closeReportModal();
+
+  let repLabel = '', clientList = [], html = '';
+
+  if (rptScope === 'my') {
+    if (!myRep) { alert('Enter your name in the "Your name" field first.'); return; }
+    clientList = clients.filter(c => c.rep === myRep);
+    repLabel = myRep;
+    const st = repStats(clientList);
+    html = buildReportCover(title || `${myRep} — Client Report`, repLabel, period, st)
+         + buildMasterSummaryPage(clientList, period, repLabel, title || `${myRep} — Client Health`);
+
+  } else if (rptScope === 'rep') {
+    const selRep = document.getElementById('rptRepSelect').value;
+    if (!selRep) { alert('Please select a rep.'); return; }
+    clientList = clients.filter(c => c.rep === selRep);
+    repLabel = selRep;
+    const st = repStats(clientList);
+    html = buildReportCover(title || `${selRep} — Client Report`, repLabel, period, st)
+         + buildMasterSummaryPage(clientList, period, repLabel, title || `${selRep} — Client Health`);
+
+  } else if (rptScope === 'all') {
+    clientList = clients;
+    repLabel = 'All Representatives';
+    const st = repStats(clientList);
+    html = buildReportCover(title || 'Master Client Health Report', repLabel, period, st)
+         + buildMasterSummaryPage(clientList, period, repLabel, title);
+
+  } else if (rptScope === 'allrep') {
+    clientList = clients;
+    repLabel = 'All Representatives';
+    const st = repStats(clientList);
+    const reps = [...new Set(clientList.map(c=>c.rep).filter(Boolean))].sort();
+    html = buildReportCover(title || 'Full Team Report', repLabel, period, st)
+         + buildMasterSummaryPage(clientList, period, repLabel, title || 'Master Summary — All Reps');
+    reps.forEach(rep => {
+      const rc = clients.filter(c => c.rep === rep);
+      html += buildRepSectionPage(rep, rc, period);
+    });
+  }
+
+  if (!clientList.length) { alert('No clients found for this selection.'); return; }
+  document.getElementById('printArea').innerHTML = html;
+  setTimeout(() => { window.print(); }, 150);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+document.getElementById('appsScriptCode').textContent = APPS_SCRIPT;
+if (sheetsWebAppUrl) {
+  sheetsConnected = true;
+  document.getElementById('sheetsBtnContent').innerHTML = '<span class="sheets-dot"></span>Sheets Connected';
+}
+renderAll();
+</script>
+</body>
+</html>
